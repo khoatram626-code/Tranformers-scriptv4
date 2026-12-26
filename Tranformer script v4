@@ -325,6 +325,14 @@ RunService.Heartbeat:Connect(function(dt)
         lbl.Text = bienApChay and string.format("HE THONG DA NO CHAY! (%.0f°C)\n[Bam 'Quan Lai Bien Ap' tren bang dieu khien]", nhietDo) or string.format("BIEN AP SAT (%d CUC)\n[DA NGAT CAU DAO NGUON]", ba2DaGan and 2 or 1)
         return
     end
+    local vMin = Config.DienApVao * (((Config.TanSo == 50) and 45 or 37.5) / Config.TietDienLoi)
+    local soCuc = ba2DaGan and 2 or 1
+    local v0 = (Config.DienApVao * (Config.VongThuCap / Config.VongSoCap)) * soCuc
+    local phongCaoAp = v0 >= 5000
+    local congHuongTu = phongCaoAp and tuDaGan
+    local iDen = (denDaGan and not denBiChay) and (v0 / 3.2) or 0
+    local iMot = (motorDaGan and not motorBiChay) and (v0 / 2.8) or 0
+    local iMayso = (maysoGan and not maysoDut) and (v0 / 0.65) or 0
     local iHan = hanGan and (v0 / 0.12) or 0
     local iTong = Config.ChapMachDauRa and 45.0 or (congHuongTu and 68.0 or (phongCaoAp and (v0 / 1200) or (iDen + iMot + iMayso + iHan)))
     local vThuc = Config.ChapMachDauRa and 0.5 or math.max(0, v0 - math.min(v0 * 0.85, iTong * (ba2DaGan and 0.22 or 0.14)))
