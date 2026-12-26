@@ -1,0 +1,449 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local Config = {
+    DienApVao = 220, TanSo = 50, TietDienLoi = 25,
+    VongSoCap = 396, VongThuCap = 25, DuongKinhDayThuCap = 1.5,
+    BatNguon = true, ChapMachDauRa = false
+}
+
+local player = Players.LocalPlayer
+local char = player and (player.Character or player.CharacterAdded:Wait())
+local hrp = char and char:WaitForChild("HumanoidRootPart", 5)
+local spawnCFrame = hrp and (hrp.CFrame * CFrame.new(0, -0.5, -15)) or CFrame.new(0, 10, 0)
+
+if workspace:FindFirstChild("HeThongBienApSat") then workspace.HeThongBienApSat:Destroy() end
+if player.PlayerGui:FindFirstChild("BienApControlGUI") then player.PlayerGui.BienApControlGUI:Destroy() end
+for _, n in ipairs({"Bong Den 12V", "Motor Quat 12V", "Dan Tu Cao Ap", "Gay Keo Ho Quang", "Bien Ap Phu MOT", "Lo Xo Mayso", "Kep Han Diem"}) do
+    for _, item in ipairs(player.Backpack:GetChildren()) do if item.Name == n then item:Destroy() end end
+    if char then for _, item in ipairs(char:GetChildren()) do if item.Name == n then item:Destroy() end end end
+end
+local model = Instance.new("Model", workspace)
+model.Name = "HeThongBienApSat"
+local S = 1.55
+local danhSachPartRung = {}
+
+local function taoPart(parent, name, size, offset, color, mat, shape, coRung, coVaCham)
+    local p = Instance.new("Part", parent)
+    p.Name, p.Size = name, size * S
+    local pos, rot = offset.Position * S, offset - offset.Position
+    p.CFrame, p.Color, p.Material = spawnCFrame * CFrame.new(pos) * rot, color, mat or Enum.Material.Metal
+    if shape then p.Shape = shape end
+    p.Anchored, p.CanCollide = true, (coVaCham ~= false)
+    if coRung then table.insert(danhSachPartRung, {Part = p, Offset = CFrame.new(pos) * rot}) end
+    return p
+end
+
+local soLaThep, doDayMoiLa = 12, 0.16
+local tongChieuSau = soLaThep * doDayMoiLa
+local function dungMotBienAp(parentModel, id, xBase)
+    for i = 1, soLaThep do
+        local z = -tongChieuSau / 2 + (i - 0.5) * doDayMoiLa
+        local c = (i % 2 == 0) and Color3.fromRGB(65, 70, 75) or Color3.fromRGB(85, 90, 95)
+        taoPart(parentModel, "BA"..id.."_IT_"..i, Vector3.new(5.4, 0.7, doDayMoiLa - 0.01), CFrame.new(xBase, 1.85, z), c, nil, nil, true, true)
+        taoPart(parentModel, "BA"..id.."_ID_"..i, Vector3.new(5.4, 0.7, doDayMoiLa - 0.01), CFrame.new(xBase, -1.85, z), c, nil, nil, true, true)
+        taoPart(parentModel, "BA"..id.."_ET_"..i, Vector3.new(0.7, 3.0, doDayMoiLa - 0.01), CFrame.new(xBase - 2.35, 0, z), c, nil, nil, true, true)
+        taoPart(parentModel, "BA"..id.."_EG_"..i, Vector3.new(1.4, 3.0, doDayMoiLa - 0.01), CFrame.new(xBase, 0, z), c, nil, nil, true, true)
+        taoPart(parentModel, "BA"..id.."_EP_"..i, Vector3.new(0.7, 3.0, doDayMoiLa - 0.01), CFrame.new(xBase + 2.35, 0, z), c, nil, nil, true, true)
+    end
+    local kt = taoPart(parentModel, "BA"..id.."_KepT", Vector3.new(5.6, 0.3, tongChieuSau + 0.3), CFrame.new(xBase, 1.6, 0), Color3.fromRGB(35, 35, 35), nil, nil, true, true)
+    taoPart(parentModel, "BA"..id.."_KepD", Vector3.new(5.6, 0.4, tongChieuSau + 0.5), CFrame.new(xBase, -2.2, 0), Color3.fromRGB(35, 35, 35), nil, nil, true, true)
+    local bob = taoPart(parentModel, "BA"..id.."_Bob", Vector3.new(1.6, 2.8, tongChieuSau + 0.2), CFrame.new(xBase, 0, 0), Color3.fromRGB(25, 25, 25), Enum.Material.SmoothPlastic, nil, true, true)
+    local cSo = taoPart(parentModel, "BA"..id.."_So", Vector3.new(2.2, 2.5, tongChieuSau + 0.7), CFrame.new(xBase, 0, 0), Color3.fromRGB(165, 95, 40), Enum.Material.CorrodedMetal, nil, true, true)
+    local cDien = taoPart(parentModel, "BA"..id.."_CD", Vector3.new(2.3, 2.6, tongChieuSau + 0.8), CFrame.new(xBase, 0, 0), Color3.fromRGB(220, 180, 40), Enum.Material.SmoothPlastic, nil, true, true)
+    local cThu = taoPart(parentModel, "BA"..id.."_Thu", Vector3.new(2.7, 2.4, tongChieuSau + 1.1), CFrame.new(xBase, 0, 0), Color3.fromRGB(215, 130, 60), nil, nil, true, true)
+    local v1 = taoPart(parentModel, "BA"..id.."_V1", Vector3.new(0.35, 0.35, 0.7), CFrame.new(xBase - 0.6, -1.0, -(tongChieuSau / 2 + 0.65)), Color3.fromRGB(200, 40, 40), nil, nil, false, true)
+    local v2 = taoPart(parentModel, "BA"..id.."_V2", Vector3.new(0.35, 0.35, 0.7), CFrame.new(xBase + 0.6, -1.0, -(tongChieuSau / 2 + 0.65)), Color3.fromRGB(40, 40, 200), nil, nil, false, true)
+    local r1 = taoPart(parentModel, "BA"..id.."_R1", Vector3.new(0.4, 0.4, 0.8), CFrame.new(xBase - 0.6, 0.8, tongChieuSau / 2 + 0.7), Color3.fromRGB(230, 160, 50), nil, nil, false, true)
+    local r2 = taoPart(parentModel, "BA"..id.."_R2", Vector3.new(0.4, 0.4, 0.8), CFrame.new(xBase + 0.6, 0.8, tongChieuSau / 2 + 0.7), Color3.fromRGB(230, 160, 50), nil, nil, false, true)
+    return {KepTren = kt, Bobbin = bob, CuonSo = cSo, CachDien = cDien, CuonThu = cThu, Vao1 = v1, Vao2 = v2, Ra1 = r1, Ra2 = r2}
+end
+local ba1 = dungMotBienAp(model, 1, -3.3)
+local ba2, ba2Model, ba2DaGan = nil, nil, false
+
+local function noiDay(pA, posA, pB, posB, col, w)
+    local a0, a1 = Instance.new("Attachment", pA), Instance.new("Attachment", pB)
+    a0.Position, a1.Position = posA, posB
+    local b = Instance.new("Beam", pA)
+    b.Attachment0, b.Attachment1, b.Color = a0, a1, ColorSequence.new(col)
+    b.Width0, b.Width1, b.CurveSize0, b.CurveSize1, b.FaceCamera = w or 0.1, w or 0.1, -0.8, -0.8, true
+    return b
+end
+
+local matBan = taoPart(model, "MatBanKyThuat", Vector3.new(33.0, 0.5, 5.6), CFrame.new(6.8, -2.2, 0), Color3.fromRGB(42, 46, 52), Enum.Material.SmoothPlastic, nil, false, true)
+local deBA2 = taoPart(model, "DeDatBA2", Vector3.new(5.8, 0.15, 2.8), CFrame.new(3.3, -1.9, 0), Color3.fromRGB(30, 34, 40), Enum.Material.SmoothPlastic, nil, false, true)
+local deCamDen = taoPart(model, "DeCamDen", Vector3.new(1.4, 0.2, 1.4), CFrame.new(9.6, -1.85, 0), Color3.fromRGB(25, 25, 30), Enum.Material.SmoothPlastic, nil, false, true)
+local deCamMotor = taoPart(model, "DeCamMotor", Vector3.new(2.2, 0.2, 1.8), CFrame.new(12.2, -1.85, 0), Color3.fromRGB(25, 25, 30), Enum.Material.SmoothPlastic, nil, false, true)
+local deCamTu = taoPart(model, "DeCamTu", Vector3.new(2.4, 0.2, 2.0), CFrame.new(15.0, -1.85, 0), Color3.fromRGB(25, 25, 30), Enum.Material.SmoothPlastic, nil, false, true)
+local deMayso = taoPart(model, "DeCamMayso", Vector3.new(2.4, 0.2, 2.0), CFrame.new(18.0, -1.85, 0), Color3.fromRGB(25, 25, 30), Enum.Material.SmoothPlastic, nil, false, true)
+local deHan = taoPart(model, "DeCamHanDiem", Vector3.new(2.4, 0.2, 2.0), CFrame.new(21.0, -1.85, 0), Color3.fromRGB(25, 25, 30), Enum.Material.SmoothPlastic, nil, false, true)
+local sndGan = Instance.new("Sound", matBan); sndGan.SoundId, sndGan.Volume = "rbxassetid://9114222045", 1.0
+local function taoCauDao(ten, xPos, zPos, mauTayCam, trangThaiDau, tenHanhDong, callback)
+    local deSu = taoPart(model, ten.."_De", Vector3.new(1.5, 0.35, 2.2), CFrame.new(xPos, -1.8, zPos), Color3.fromRGB(235, 235, 230), Enum.Material.SmoothPlastic, nil, false, true)
+    taoPart(model, ten.."_BL1", Vector3.new(0.2, 0.4, 0.2), CFrame.new(xPos - 0.35, -1.5, zPos + 0.7), Color3.fromRGB(220, 160, 50), nil, nil, false, true)
+    taoPart(model, ten.."_BL2", Vector3.new(0.2, 0.4, 0.2), CFrame.new(xPos + 0.35, -1.5, zPos + 0.7), Color3.fromRGB(220, 160, 50), nil, nil, false, true)
+    local ng1 = taoPart(model, ten.."_Ng1", Vector3.new(0.25, 0.45, 0.25), CFrame.new(xPos - 0.35, -1.48, zPos - 0.6), Color3.fromRGB(220, 160, 50), nil, nil, false, true)
+    local ng2 = taoPart(model, ten.."_Ng2", Vector3.new(0.25, 0.45, 0.25), CFrame.new(xPos + 0.35, -1.48, zPos - 0.6), Color3.fromRGB(220, 160, 50), nil, nil, false, true)
+    local d1 = taoPart(model, ten.."_D1", Vector3.new(0.08, 0.18, 1.3), CFrame.new(xPos - 0.35, -1.4, zPos), Color3.fromRGB(235, 175, 65), nil, nil, false, false)
+    local d2 = taoPart(model, ten.."_D2", Vector3.new(0.08, 0.18, 1.3), CFrame.new(xPos + 0.35, -1.4, zPos), Color3.fromRGB(235, 175, 65), nil, nil, false, false)
+    local ng = taoPart(model, ten.."_Ng", Vector3.new(0.95, 0.15, 0.15), CFrame.new(xPos, -1.4, zPos - 0.65), Color3.fromRGB(25, 25, 25), Enum.Material.SmoothPlastic, nil, false, false)
+    local tc = taoPart(model, ten.."_TC", Vector3.new(0.24, 0.24, 0.85), CFrame.new(xPos, -1.4, zPos - 1.1), mauTayCam, Enum.Material.SmoothPlastic, Enum.PartType.Cylinder, false, true)
+    local dangDong, truocXoay = trangThaiDau, spawnCFrame * CFrame.new(xPos * S, -1.45 * S, (zPos + 0.7) * S)
+    local function capNhat()
+        local pivot = truocXoay * CFrame.Angles(dangDong and 0 or math.rad(58), 0, 0)
+        d1.CFrame, d2.CFrame = pivot * CFrame.new(-0.35 * S, 0, -0.65 * S), pivot * CFrame.new(0.35 * S, 0, -0.65 * S)
+        ng.CFrame, tc.CFrame = pivot * CFrame.new(0, 0, -1.3 * S), pivot * CFrame.new(0, 0, -1.75 * S) * CFrame.Angles(0, math.rad(90), 0)
+    end
+    capNhat()
+    local pr = Instance.new("ProximityPrompt", deSu)
+    pr.ActionText, pr.ObjectText, pr.RequiresLineOfSight, pr.MaxActivationDistance = dangDong and ("Ngat "..tenHanhDong) or ("Dong "..tenHanhDong), tenHanhDong, false, 12
+    pr.Triggered:Connect(function() dangDong = not dangDong; sndGan:Play(); capNhat(); pr.ActionText = dangDong and ("Ngat "..tenHanhDong) or ("Dong "..tenHanhDong); callback(dangDong) end)
+    return ng1, ng2
+end
+local ngN1, ngN2 = taoCauDao("CauDaoNguon", -7.8, 0.3, Color3.fromRGB(45, 190, 80), Config.BatNguon, "Nguon 220V", function(s) Config.BatNguon = s end)
+noiDay(ngN1, Vector3.new(0,0,0), ba1.Vao1, Vector3.new(0,0,-0.3), Color3.fromRGB(210, 45, 45))
+noiDay(ngN2, Vector3.new(0,0,0), ba1.Vao2, Vector3.new(0,0,-0.3), Color3.fromRGB(35, 35, 40))
+
+local ngC1, ngC2 = taoCauDao("CauDaoChap", 7.3, 0.6, Color3.fromRGB(220, 45, 45), Config.ChapMachDauRa, "Chap Mach", function(s) Config.ChapMachDauRa = s end)
+local cocOut1 = ba1.Ra1
+local cocOut2 = taoPart(model, "CocTongPhai", Vector3.new(0.4, 0.4, 0.8), CFrame.new(-3.3 + 0.6, 0.8, tongChieuSau / 2 + 0.7), Color3.fromRGB(230, 160, 50), nil, nil, false, true)
+noiDay(cocOut1, Vector3.new(0,0,0.3), ngC1, Vector3.new(0,0,0), Color3.fromRGB(230, 160, 50))
+noiDay(cocOut2, Vector3.new(0,0,0.3), ngC2, Vector3.new(0,0,0), Color3.fromRGB(230, 160, 50))
+
+local denDaGan, motorDaGan, tuDaGan, maysoGan, hanGan = false, false, false, false, false
+local denBiChay, motorBiChay, maysoDut, bienApChay, nhietDo, nhietMayso = false, false, false, false, 30, 30
+local cumDen, cumMotor, cumTu, cumMayso, cumHan, dD1, dD2, dM1, dM2, dT1, dT2, dMS1, dMS2, dH1, dH2
+local anhSangDen, dayToc, bongDen, thanMotor, quat1, quat2, quatOff, khoiMot, luaMot, tiaLuaMot
+local vongMayso, khoiMayso, diemHan, tiaHan, luaHan
+local taoToolDen, taoToolMotor, taoToolTu, taoToolBA2, taoToolMayso, taoToolHan
+local dayNoiBA2 = {}
+local function ganBA2()
+    if ba2DaGan then return end
+    ba2DaGan = true; sndGan:Play(); ba2Model = Instance.new("Model", model); ba2 = dungMotBienAp(ba2Model, 2, 3.3)
+    if bienApChay then ba2.CuonSo.Color, ba2.CachDien.Color, ba2.CuonThu.Color = Color3.fromRGB(20,20,20), Color3.fromRGB(15,15,15), Color3.fromRGB(25,25,25) end
+    cocOut2.CFrame = ba2.Ra2.CFrame
+    table.insert(dayNoiBA2, noiDay(ba1.Vao1, Vector3.new(0,0,-0.3), ba2.Vao1, Vector3.new(0,0,-0.3), Color3.fromRGB(210, 45, 45)))
+    table.insert(dayNoiBA2, noiDay(ba1.Vao2, Vector3.new(0,0,-0.3), ba2.Vao2, Vector3.new(0,0,-0.3), Color3.fromRGB(35, 35, 40)))
+    table.insert(dayNoiBA2, noiDay(ba1.Ra2, Vector3.new(0,0,0.35), ba2.Ra1, Vector3.new(0,0,0.35), Color3.fromRGB(235, 140, 45), 0.16))
+    local pr = Instance.new("ProximityPrompt", ba2.KepTren); pr.ActionText, pr.RequiresLineOfSight, pr.MaxActivationDistance = "Thao Bien Ap 2", false, 14
+    pr.Triggered:Connect(function()
+        ba2DaGan = false; for _, b in ipairs(dayNoiBA2) do if b then b:Destroy() end end; dayNoiBA2 = {}
+        for idx = #danhSachPartRung, 1, -1 do if string.sub(danhSachPartRung[idx].Part.Name, 1, 3) == "BA2" then table.remove(danhSachPartRung, idx) end end
+        if ba2Model then ba2Model:Destroy() end; ba2 = nil; cocOut2.CFrame = ba1.Ra2.CFrame; taoToolBA2()
+    end)
+end
+
+local function ganDen()
+    if denDaGan then return end
+    denDaGan = true; sndGan:Play(); cumDen = Instance.new("Model", model)
+    local dui = Instance.new("Part", cumDen); dui.Size, dui.CFrame = Vector3.new(0.9,0.9,0.9)*S, deCamDen.CFrame*CFrame.new(0,0.55*S,0)*CFrame.Angles(0,0,math.rad(90)); dui.Color, dui.Material, dui.Shape, dui.Anchored = Color3.fromRGB(80,80,85), Enum.Material.Metal, Enum.PartType.Cylinder, true
+    bongDen = Instance.new("Part", cumDen); bongDen.Size, bongDen.CFrame = Vector3.new(1.7,1.7,1.7)*S, deCamDen.CFrame*CFrame.new(0,1.65*S,0); bongDen.Color, bongDen.Material, bongDen.Shape, bongDen.Transparency, bongDen.Anchored = denBiChay and Color3.fromRGB(30,30,30) or Color3.fromRGB(255,220,130), Enum.Material.Glass, Enum.PartType.Ball, denBiChay and 0.1 or 0.35, true
+    dayToc = Instance.new("Part", cumDen); dayToc.Size, dayToc.CFrame, dayToc.Color, dayToc.Material, dayToc.Shape, dayToc.Anchored, dayToc.Transparency = Vector3.new(0.45,0.45,0.45)*S, bongDen.CFrame, Color3.fromRGB(255,180,50), Enum.Material.Neon, Enum.PartType.Ball, true, denBiChay and 1 or 0
+    anhSangDen = Instance.new("PointLight", bongDen); anhSangDen.Color, anhSangDen.Range, anhSangDen.Brightness = Color3.fromRGB(255,200,100), 24, 0
+    dD1, dD2 = noiDay(cocOut1, Vector3.new(0,0,0.4), dui, Vector3.new(0,0,0), Color3.fromRGB(210,45,45)), noiDay(cocOut2, Vector3.new(0,0,0.4), dui, Vector3.new(0,0.2,0), Color3.fromRGB(35,35,40))
+    local pr = Instance.new("ProximityPrompt", bongDen); pr.ActionText, pr.RequiresLineOfSight = "Thao Bong Den", false
+    pr.Triggered:Connect(function() denDaGan = false; dD1:Destroy(); dD2:Destroy(); cumDen:Destroy(); taoToolDen() end)
+end
+local function ganMotor()
+    if motorDaGan then return end
+    motorDaGan = true; sndGan:Play(); cumMotor = Instance.new("Model", model)
+    thanMotor = Instance.new("Part", cumMotor); thanMotor.Size, thanMotor.CFrame = Vector3.new(2.4,1.8,1.8)*S, deCamMotor.CFrame*CFrame.new(0,1.0*S,0); thanMotor.Color, thanMotor.Material, thanMotor.Shape, thanMotor.Anchored = motorBiChay and Color3.fromRGB(25,25,28) or Color3.fromRGB(40,100,160), Enum.Material.Metal, Enum.PartType.Cylinder, true
+    khoiMot = Instance.new("Smoke", thanMotor); khoiMot.Color, khoiMot.Opacity, khoiMot.RiseVelocity, khoiMot.Size, khoiMot.Enabled = Color3.fromRGB(40,40,40), 0.85, 5, 2.5, motorBiChay
+    luaMot = Instance.new("Fire", thanMotor); luaMot.Size, luaMot.Heat, luaMot.Enabled = 3.5, 10, false
+    tiaLuaMot = Instance.new("ParticleEmitter", thanMotor); tiaLuaMot.Color, tiaLuaMot.Size, tiaLuaMot.Lifetime, tiaLuaMot.Speed, tiaLuaMot.SpreadAngle, tiaLuaMot.Rate = ColorSequence.new(Color3.fromRGB(255,210,80), Color3.fromRGB(255,100,20)), NumberSequence.new(0.25,0), NumberRange.new(0.15,0.4), NumberRange.new(6,14), Vector2.new(180,180), 0
+    local truc = Instance.new("Part", cumMotor); truc.Size, truc.CFrame = Vector3.new(0.9,0.3,0.3)*S, thanMotor.CFrame*CFrame.new(0,0,1.4*S)*CFrame.Angles(0,math.rad(90),0); truc.Color, truc.Material, truc.Shape, truc.Anchored = Color3.fromRGB(200,200,200), Enum.Material.Metal, Enum.PartType.Cylinder, true
+    quatOff = thanMotor.CFrame * CFrame.new(0, 0, 1.8 * S)
+    local mauQuat = motorBiChay and Color3.fromRGB(35,35,35) or Color3.fromRGB(230,70,70)
+    quat1 = Instance.new("Part", cumMotor); quat1.Size, quat1.CFrame, quat1.Color, quat1.Material, quat1.Anchored = Vector3.new(2.8,0.4,0.1)*S, quatOff, mauQuat, Enum.Material.SmoothPlastic, true
+    quat2 = Instance.new("Part", cumMotor); quat2.Size, quat2.CFrame, quat2.Color, quat2.Material, quat2.Anchored = Vector3.new(0.4,2.8,0.1)*S, quatOff, mauQuat, Enum.Material.SmoothPlastic, true
+    dM1, dM2 = noiDay(cocOut1, Vector3.new(0,0,0.4), thanMotor, Vector3.new(0,-0.5,0), Color3.fromRGB(210,45,45)), noiDay(cocOut2, Vector3.new(0,0,0.4), thanMotor, Vector3.new(0,-0.5,0.2), Color3.fromRGB(35,35,40))
+    local pr = Instance.new("ProximityPrompt", thanMotor); pr.ActionText, pr.RequiresLineOfSight = "Thao Motor", false
+    pr.Triggered:Connect(function() motorDaGan = false; dM1:Destroy(); dM2:Destroy(); cumMotor:Destroy(); taoToolMotor() end)
+end
+
+local function ganTu()
+    if tuDaGan then return end
+    tuDaGan = true; sndGan:Play(); cumTu = Instance.new("Model", model)
+    local t1 = Instance.new("Part", cumTu); t1.Size, t1.CFrame = Vector3.new(2.2, 1.1, 1.1)*S, deCamTu.CFrame*CFrame.new(-0.4*S, 1.1*S, 0)*CFrame.Angles(0,0,math.rad(90)); t1.Color, t1.Material, t1.Shape, t1.Anchored = Color3.fromRGB(20, 45, 105), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder, true
+    local n1 = Instance.new("Part", cumTu); n1.Size, n1.CFrame = Vector3.new(0.1, 1.05, 1.05)*S, t1.CFrame*CFrame.new(1.12*S, 0, 0); n1.Color, n1.Material, n1.Shape, n1.Anchored = Color3.fromRGB(215, 220, 225), Enum.Material.Metal, Enum.PartType.Cylinder, true
+    local t2 = Instance.new("Part", cumTu); t2.Size, t2.CFrame = Vector3.new(2.2, 1.1, 1.1)*S, deCamTu.CFrame*CFrame.new(0.4*S, 1.1*S, 0)*CFrame.Angles(0,0,math.rad(90)); t2.Color, t2.Material, t2.Shape, t2.Anchored = Color3.fromRGB(20, 45, 105), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder, true
+    local n2 = Instance.new("Part", cumTu); n2.Size, n2.CFrame = Vector3.new(0.1, 1.05, 1.05)*S, t2.CFrame*CFrame.new(1.12*S, 0, 0); n2.Color, n2.Material, n2.Shape, n2.Anchored = Color3.fromRGB(215, 220, 225), Enum.Material.Metal, Enum.PartType.Cylinder, true
+    dT1, dT2 = noiDay(cocOut1, Vector3.new(0,0,0.4), t1, Vector3.new(-1.0,0,0), Color3.fromRGB(210,45,45)), noiDay(cocOut2, Vector3.new(0,0,0.4), t2, Vector3.new(-1.0,0,0), Color3.fromRGB(35,35,40))
+    local pr = Instance.new("ProximityPrompt", t1); pr.ActionText, pr.RequiresLineOfSight = "Thao Dan Tu", false
+    pr.Triggered:Connect(function() tuDaGan = false; dT1:Destroy(); dT2:Destroy(); cumTu:Destroy(); taoToolTu() end)
+end
+local function ganMayso()
+    if maysoGan then return end
+    maysoGan, maysoDut, nhietMayso = true, false, 30; sndGan:Play(); cumMayso = Instance.new("Model", model)
+    local tru1 = Instance.new("Part", cumMayso); tru1.Size, tru1.CFrame, tru1.Color, tru1.Material, tru1.Anchored = Vector3.new(0.35, 1.3, 0.35)*S, deMayso.CFrame*CFrame.new(-0.9*S, 0.7*S, 0), Color3.fromRGB(235, 235, 230), Enum.Material.SmoothPlastic, true
+    local tru2 = Instance.new("Part", cumMayso); tru2.Size, tru2.CFrame, tru2.Color, tru2.Material, tru2.Anchored = Vector3.new(0.35, 1.3, 0.35)*S, deMayso.CFrame*CFrame.new(0.9*S, 0.7*S, 0), Color3.fromRGB(235, 235, 230), Enum.Material.SmoothPlastic, true
+    vongMayso = {}
+    for i = 1, 9 do
+        local v = Instance.new("Part", cumMayso); v.Size = Vector3.new(0.14, 0.55, 0.55)*S; v.CFrame = deMayso.CFrame*CFrame.new((-0.72 + (i - 1)*0.18)*S, 1.15*S, 0)*CFrame.Angles(0, 0, math.rad(12))
+        v.Shape, v.Material, v.Color, v.Anchored = Enum.PartType.Cylinder, Enum.Material.Metal, Color3.fromRGB(110, 115, 120), true; table.insert(vongMayso, v)
+    end
+    khoiMayso = Instance.new("Smoke", vongMayso[5]); khoiMayso.Color, khoiMayso.Size, khoiMayso.Enabled = Color3.fromRGB(200, 200, 200), 2.0, false
+    dMS1, dMS2 = noiDay(cocOut1, Vector3.new(0,0,0.4), tru1, Vector3.new(0,0.4,0), Color3.fromRGB(220, 50, 40), 0.14), noiDay(cocOut2, Vector3.new(0,0,0.4), tru2, Vector3.new(0,0.4,0), Color3.fromRGB(40, 40, 45), 0.14)
+    local pr = Instance.new("ProximityPrompt", tru1); pr.ActionText, pr.RequiresLineOfSight = "Thao Lo Xo Mayso", false
+    pr.Triggered:Connect(function() maysoGan = false; dMS1:Destroy(); dMS2:Destroy(); cumMayso:Destroy(); taoToolMayso() end)
+end
+
+local function ganHanDiem()
+    if hanGan then return end
+    hanGan = true; sndGan:Play(); cumHan = Instance.new("Model", model)
+    local phoi = Instance.new("Part", cumHan); phoi.Size, phoi.CFrame, phoi.Color, phoi.Material, phoi.Anchored = Vector3.new(1.6, 0.12, 1.2)*S, deHan.CFrame*CFrame.new(0, 0.35*S, 0), Color3.fromRGB(130, 135, 140), Enum.Material.Metal, true
+    local m1 = Instance.new("Part", cumHan); m1.Size, m1.CFrame, m1.Color, m1.Material, m1.Anchored = Vector3.new(0.22, 1.3, 0.22)*S, deHan.CFrame*CFrame.new(-0.18*S, 1.0*S, 0)*CFrame.Angles(0,0,math.rad(-12)), Color3.fromRGB(225, 115, 55), Enum.Material.Metal, true
+    local m2 = Instance.new("Part", cumHan); m2.Size, m2.CFrame, m2.Color, m2.Material, m2.Anchored = Vector3.new(0.22, 1.3, 0.22)*S, deHan.CFrame*CFrame.new(0.18*S, 1.0*S, 0)*CFrame.Angles(0,0,math.rad(12)), Color3.fromRGB(225, 115, 55), Enum.Material.Metal, true
+    diemHan = Instance.new("Part", cumHan); diemHan.Size, diemHan.CFrame, diemHan.Shape, diemHan.Material, diemHan.Color, diemHan.Anchored, diemHan.Transparency = Vector3.new(0.32, 0.22, 0.32)*S, deHan.CFrame*CFrame.new(0, 0.42*S, 0), Enum.PartType.Ball, Enum.Material.Neon, Color3.fromRGB(255, 250, 220), true, 1
+    tiaHan = Instance.new("ParticleEmitter", diemHan); tiaHan.Color, tiaHan.Size, tiaHan.Lifetime, tiaHan.Speed, tiaHan.SpreadAngle, tiaHan.Rate = ColorSequence.new(Color3.fromRGB(255,235,140), Color3.fromRGB(255,130,20)), NumberSequence.new(0.22,0), NumberRange.new(0.2,0.55), NumberRange.new(10,24), Vector2.new(180,180), 0
+    luaHan = Instance.new("PointLight", diemHan); luaHan.Color, luaHan.Range, luaHan.Brightness = Color3.fromRGB(255, 210, 120), 26, 0
+    dH1, dH2 = noiDay(cocOut1, Vector3.new(0,0,0.4), m1, Vector3.new(0,0.5,0), Color3.fromRGB(230, 80, 30), 0.22), noiDay(cocOut2, Vector3.new(0,0,0.4), m2, Vector3.new(0,0.5,0), Color3.fromRGB(30, 30, 35), 0.22)
+    local pr = Instance.new("ProximityPrompt", m1); pr.ActionText, pr.RequiresLineOfSight = "Thao Kep Han Diem", false
+    pr.Triggered:Connect(function() hanGan = false; dH1:Destroy(); dH2:Destroy(); cumHan:Destroy(); taoToolHan() end)
+end
+taoToolBA2 = function()
+    local t = Instance.new("Tool", player.Backpack); t.Name, t.Grip = "Bien Ap Phu MOT", CFrame.new(0, -0.4, 0.3)
+    local h = Instance.new("Part", t); h.Name, h.Size, h.Color, h.Material = "Handle", Vector3.new(1.6, 1.4, 0.8), Color3.fromRGB(75, 80, 85), Enum.Material.Metal
+    local cuon = Instance.new("Part", t); cuon.Size, cuon.Color, cuon.Material, cuon.CanCollide, cuon.Massless = Vector3.new(0.9, 1.0, 1.05), Color3.fromRGB(200, 115, 50), Enum.Material.CorrodedMetal, false, true; cuon.CFrame = h.CFrame; local w = Instance.new("WeldConstraint", cuon); w.Part0, w.Part1 = h, cuon
+    t.Activated:Connect(function() if hrp and (hrp.Position - matBan.Position).Magnitude <= 42 then t:Destroy(); ganBA2() end end)
+end
+taoToolDen = function()
+    local t = Instance.new("Tool", player.Backpack); t.Name = "Bong Den 12V"
+    local h = Instance.new("Part", t); h.Name, h.Size, h.Shape, h.Material, h.Color, h.Transparency = "Handle", Vector3.new(1.2,1.2,1.2), Enum.PartType.Ball, Enum.Material.Glass, denBiChay and Color3.fromRGB(30,30,30) or Color3.fromRGB(255,220,130), 0.3
+    t.Activated:Connect(function() if hrp and (hrp.Position - matBan.Position).Magnitude <= 42 then t:Destroy(); ganDen() end end)
+end
+taoToolMotor = function()
+    local t = Instance.new("Tool", player.Backpack); t.Name = "Motor Quat 12V"
+    local h = Instance.new("Part", t); h.Name, h.Size, h.Shape, h.Material, h.Color = "Handle", Vector3.new(1.5,1.1,1.1), Enum.PartType.Cylinder, Enum.Material.Metal, motorBiChay and Color3.fromRGB(25,25,28) or Color3.fromRGB(40,100,160)
+    t.Activated:Connect(function() if hrp and (hrp.Position - matBan.Position).Magnitude <= 42 then t:Destroy(); ganMotor() end end)
+end
+taoToolTu = function()
+    local t = Instance.new("Tool", player.Backpack); t.Name, t.Grip = "Dan Tu Cao Ap", CFrame.new(0, -0.3, 0.4) * CFrame.Angles(math.rad(-15), 0, 0)
+    local h = Instance.new("Part", t); h.Name, h.Size, h.Shape, h.Material, h.Color = "Handle", Vector3.new(1.5,0.75,0.75), Enum.PartType.Cylinder, Enum.Material.SmoothPlastic, Color3.fromRGB(20,45,105)
+    local function ct(sz, off, col, mat, sh)
+        local p = Instance.new("Part", t); p.Size, p.Color, p.Material, p.CanCollide, p.Massless = sz, col, mat or Enum.Material.Metal, false, true
+        if sh then p.Shape = sh end; p.CFrame = h.CFrame * off; local w = Instance.new("WeldConstraint", p); w.Part0, w.Part1 = h, p
+    end
+    ct(Vector3.new(1.5,0.75,0.75), CFrame.new(0,0,0.8), Color3.fromRGB(20,45,105), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder); ct(Vector3.new(0.08,0.72,0.72), CFrame.new(0.76,0,0), Color3.fromRGB(215,220,225), nil, Enum.PartType.Cylinder); ct(Vector3.new(0.08,0.72,0.72), CFrame.new(0.76,0,0.8), Color3.fromRGB(215,220,225), nil, Enum.PartType.Cylinder); ct(Vector3.new(0.7,0.1,0.1), CFrame.new(-1.05,0,0.15), Color3.fromRGB(230,175,65)); ct(Vector3.new(0.7,0.1,0.1), CFrame.new(-1.05,0,0.65), Color3.fromRGB(230,175,65))
+    t.Activated:Connect(function() if hrp and (hrp.Position - matBan.Position).Magnitude <= 42 then t:Destroy(); ganTu() end end)
+end
+taoToolMayso = function()
+    local t = Instance.new("Tool", player.Backpack); t.Name = "Lo Xo Mayso"
+    local h = Instance.new("Part", t); h.Name, h.Size, h.Shape, h.Material, h.Color = "Handle", Vector3.new(1.6, 0.6, 0.6), Enum.PartType.Cylinder, Enum.Material.Metal, Color3.fromRGB(120, 125, 130)
+    t.Activated:Connect(function() if hrp and (hrp.Position - matBan.Position).Magnitude <= 42 then t:Destroy(); ganMayso() end end)
+end
+taoToolHan = function()
+    local t = Instance.new("Tool", player.Backpack); t.Name = "Kep Han Diem"
+    local h = Instance.new("Part", t); h.Name, h.Size, h.Material, h.Color = "Handle", Vector3.new(0.5, 0.4, 1.8), Enum.Material.Metal, Color3.fromRGB(225, 115, 55)
+    t.Activated:Connect(function() if hrp and (hrp.Position - matBan.Position).Magnitude <= 42 then t:Destroy(); ganHanDiem() end end)
+end
+
+local gayTool = Instance.new("Tool", player.Backpack); gayTool.Name, gayTool.Grip = "Gay Keo Ho Quang", CFrame.new(0, 0, 1.3)
+local gayHandle = Instance.new("Part", gayTool); gayHandle.Name, gayHandle.Size, gayHandle.Color, gayHandle.Material, gayHandle.CanCollide = "Handle", Vector3.new(0.28, 0.28, 3.6), Color3.fromRGB(45, 50, 58), Enum.Material.SmoothPlastic, false
+local bocVang = Instance.new("Part", gayTool); bocVang.Size, bocVang.Color, bocVang.Material, bocVang.CanCollide, bocVang.Massless = Vector3.new(0.32, 0.32, 0.7), Color3.fromRGB(235, 190, 30), Enum.Material.SmoothPlastic, false, true; bocVang.CFrame = gayHandle.CFrame * CFrame.new(0, 0, -1.5); local wG1 = Instance.new("WeldConstraint", bocVang); wG1.Part0, wG1.Part1 = gayHandle, bocVang
+local dauQue = Instance.new("Part", gayTool); dauQue.Name, dauQue.Size, dauQue.Color, dauQue.Material, dauQue.CanCollide, dauQue.Massless = "DauDienCuc", Vector3.new(0.12, 0.12, 2.2), Color3.fromRGB(210, 215, 225), Enum.Material.Metal, false, true; dauQue.CFrame = gayHandle.CFrame * CFrame.new(0, 0, -2.8); local wG2 = Instance.new("WeldConstraint", dauQue); wG2.Part0, wG2.Part1 = gayHandle, dauQue
+
+taoToolBA2(); taoToolDen(); taoToolMotor(); taoToolTu(); taoToolMayso(); taoToolHan()
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui")); gui.Name, gui.ResetOnSpawn = "BienApControlGUI", false
+local toggleBtn = Instance.new("TextButton", gui)
+toggleBtn.Size, toggleBtn.Position, toggleBtn.BackgroundColor3, toggleBtn.TextColor3, toggleBtn.Text, toggleBtn.Font, toggleBtn.TextSize = UDim2.new(0, 110, 0, 36), UDim2.new(1, -125, 0, 15), Color3.fromRGB(25, 30, 38), Color3.fromRGB(120, 255, 160), "⚙️ BIẾN ÁP", Enum.Font.GothamBold, 14
+Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(0, 8)
+local frame = Instance.new("Frame", gui); frame.Size, frame.Position, frame.BackgroundColor3, frame.BackgroundTransparency, frame.Active, frame.Draggable = UDim2.new(0, 270, 0, 245), UDim2.new(1, -285, 0, 58), Color3.fromRGB(18, 22, 28), 0.08, true, true
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
+toggleBtn.MouseButton1Click:Connect(function() frame.Visible = not frame.Visible end)
+
+local boxes = {}
+local function taoDongChinh(y, nhan, key, buoc)
+    local l = Instance.new("TextLabel", frame); l.Size, l.Position, l.BackgroundTransparency, l.TextColor3, l.TextXAlignment, l.Font, l.TextSize, l.Text = UDim2.new(0, 115, 0, 26), UDim2.new(0, 10, 0, y), 1, Color3.fromRGB(220, 225, 235), Enum.TextXAlignment.Left, Enum.Font.Gotham, 12, nhan
+    local box = Instance.new("TextBox", frame); box.Size, box.Position, box.BackgroundColor3, box.TextColor3, box.Font, box.TextSize, box.Text = UDim2.new(0, 75, 0, 26), UDim2.new(0, 130, 0, y), Color3.fromRGB(32, 38, 48), Color3.fromRGB(255, 230, 120), Enum.Font.Code, 13, tostring(Config[key])
+    Instance.new("UICorner", box).CornerRadius = UDim.new(0, 5)
+    box.FocusLost:Connect(function() local num = tonumber(box.Text); if num and num > 0 then Config[key] = num else box.Text = tostring(Config[key]) end end); boxes[key] = box
+    local bTru = Instance.new("TextButton", frame); bTru.Size, bTru.Position, bTru.BackgroundColor3, bTru.TextColor3, bTru.Text, bTru.Font, bTru.TextSize = UDim2.new(0, 24, 0, 26), UDim2.new(0, 210, 0, y), Color3.fromRGB(60, 40, 40), Color3.new(1,1,1), "-", Enum.Font.GothamBold, 14
+    local bCong = Instance.new("TextButton", frame); bCong.Size, bCong.Position, bCong.BackgroundColor3, bCong.TextColor3, bCong.Text, bCong.Font, bCong.TextSize = UDim2.new(0, 24, 0, 26), UDim2.new(0, 238, 0, y), Color3.fromRGB(40, 65, 45), Color3.new(1,1,1), "+", Enum.Font.GothamBold, 14
+    bTru.MouseButton1Click:Connect(function() Config[key] = math.max(1, Config[key] - buoc); box.Text = tostring(Config[key]) end)
+    bCong.MouseButton1Click:Connect(function() Config[key] = Config[key] + buoc; box.Text = tostring(Config[key]) end)
+end
+taoDongChinh(10, "Điện áp vào (V):", "DienApVao", 20); taoDongChinh(42, "Sơ cấp N1 (vòng):", "VongSoCap", 50); taoDongChinh(74, "Thứ cấp N2/cục:", "VongThuCap", 500); taoDongChinh(106, "Cỡ dây N2 (mm):", "DuongKinhDayThuCap", 0.5); taoDongChinh(138, "Tần số (50/60Hz):", "TanSo", 10)
+local function taoNut(x, y, w, txt, col, cb)
+    local b = Instance.new("TextButton", frame); b.Size, b.Position, b.BackgroundColor3, b.TextColor3, b.Text, b.Font, b.TextSize = UDim2.new(0, w, 0, 28), UDim2.new(0, x, 0, y), col, Color3.new(1,1,1), txt, Enum.Font.GothamBold, 11
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6); b.MouseButton1Click:Connect(cb)
+end
+taoNut(10, 175, 78, "4.4V Hàn!", Color3.fromRGB(140, 75, 35), function() Config.DienApVao, Config.VongSoCap, Config.VongThuCap, Config.DuongKinhDayThuCap = 220, 396, 8, 4.0; for k, b in pairs(boxes) do b.Text = tostring(Config[k]) end end)
+taoNut(95, 175, 78, "13.8V (12V)", Color3.fromRGB(45, 85, 110), function() Config.DienApVao, Config.VongSoCap, Config.VongThuCap, Config.DuongKinhDayThuCap = 220, 396, 25, 1.5; for k, b in pairs(boxes) do b.Text = tostring(Config[k]) end end)
+taoNut(180, 175, 80, "10kV / cục!", Color3.fromRGB(220, 95, 25), function() Config.DienApVao, Config.VongSoCap, Config.VongThuCap = 220, 396, 18000; for k, b in pairs(boxes) do b.Text = tostring(Config[k]) end end)
+taoNut(10, 210, 120, "Thay Tải Mới", Color3.fromRGB(60, 100, 140), function()
+    denBiChay, motorBiChay = false, false
+    if bongDen then bongDen.Color, bongDen.Transparency = Color3.fromRGB(255,220,130), 0.35; dayToc.Transparency = 0 end
+    if thanMotor then thanMotor.Color = Color3.fromRGB(40,100,160); quat1.Color, quat2.Color = Color3.fromRGB(230,70,70), Color3.fromRGB(230,70,70); khoiMot.Enabled, luaMot.Enabled, tiaLuaMot.Rate = false, false, 0 end
+    if maysoGan and maysoDut then dMS1:Destroy(); dMS2:Destroy(); cumMayso:Destroy(); maysoGan = false; ganMayso() end
+end)
+taoNut(138, 210, 122, "Quấn Lại Biến Áp", Color3.fromRGB(160, 100, 35), function()
+    bienApChay, nhietDo = false, 30; ba1.CuonSo.Color, ba1.CachDien.Color, ba1.CuonThu.Color = Color3.fromRGB(165,95,40), Color3.fromRGB(220,180,40), Color3.fromRGB(215,130,60)
+    if ba2 then ba2.CuonSo.Color, ba2.CachDien.Color, ba2.CuonThu.Color = Color3.fromRGB(165,95,40), Color3.fromRGB(220,180,40), Color3.fromRGB(215,130,60) end
+    if not tuDaGan and not player.Backpack:FindFirstChild("Dan Tu Cao Ap") then taoToolTu() end
+end)
+ local arcFolder = Instance.new("Folder", model); arcFolder.Name = "HoQuangMOT"
+local denHV = Instance.new("PointLight", cocOut1); denHV.Color, denHV.Range, denHV.Brightness = Color3.fromRGB(255, 180, 60), 48, 0
+local function veHoQuangMOT(pStart, pEnd, kV, heSoNhan)
+    local dist = (pEnd - pStart).Magnitude; local capDo = math.clamp(kV / 5, 1, 6) * (heSoNhan or 1); local doTo = math.clamp(0.18 + capDo * 0.09, 0.2, 0.85)
+    local soDot = math.clamp(math.floor(dist * 1.5), 7, 20); local bocLen = math.clamp(dist * (0.22 + capDo * 0.08), 0.7, 7.5); local cur = pStart
+    for i = 1, soDot do
+        local t = i / soDot; local parabol = math.sin(t * math.pi) * bocLen; local doGiat = doTo * (1.5 + capDo * 0.35)
+        local rung = Vector3.new(math.random(-12,12)/14, math.random(-6,18)/14, math.random(-12,12)/14) * doGiat
+        local nxt = (i == soDot) and pEnd or (pStart:Lerp(pEnd, t) + Vector3.new(0, parabol, 0) + rung); local len, mid = (nxt - cur).Magnitude, CFrame.lookAt((cur + nxt) / 2, nxt)
+        local outer = Instance.new("Part", arcFolder); outer.Anchored, outer.CanCollide, outer.Material, outer.Color, outer.Transparency, outer.Size, outer.CFrame = true, false, Enum.Material.Neon, Color3.fromRGB(255, 110, 10), 0.4, Vector3.new(doTo*2.7, doTo*2.7, len+0.18), mid
+        local midP = Instance.new("Part", arcFolder); midP.Anchored, midP.CanCollide, midP.Material, midP.Color, midP.Transparency, midP.Size, midP.CFrame = true, false, Enum.Material.Neon, Color3.fromRGB(255, 205, 45), 0.15, Vector3.new(doTo*1.55, doTo*1.55, len+0.14), mid
+        local core = Instance.new("Part", arcFolder); core.Anchored, core.CanCollide, core.Material, core.Color, core.Size, core.CFrame = true, false, Enum.Material.Neon, Color3.fromRGB(255, 253, 240), Vector3.new(doTo*0.7, doTo*0.7, len+0.1), mid
+        cur = nxt
+    end
+end
+
+local khoi1 = Instance.new("Smoke", ba1.CuonThu); khoi1.Color, khoi1.Opacity, khoi1.RiseVelocity, khoi1.Size, khoi1.Enabled = Color3.fromRGB(45,45,45), 0.85, 6, 3.0, false
+local lua1 = Instance.new("Fire", ba1.CuonThu); lua1.Size, lua1.Heat, lua1.Enabled = 4.5, 12, false
+local tiaLua = Instance.new("ParticleEmitter", cocOut1); tiaLua.Color, tiaLua.Size, tiaLua.Lifetime, tiaLua.Speed, tiaLua.SpreadAngle, tiaLua.Rate = ColorSequence.new(Color3.fromRGB(255,210,90), Color3.fromRGB(255,120,20)), NumberSequence.new(0.28,0), NumberRange.new(0.15,0.45), NumberRange.new(8,18), Vector2.new(180,180), 0
+local sndRe = Instance.new("Sound", matBan); sndRe.SoundId, sndRe.Looped, sndRe.Volume = "rbxassetid://9112889082", true, 0.7; sndRe:Play()
+local sndChay = Instance.new("Sound", ba1.CuonThu); sndChay.SoundId, sndChay.Looped, sndChay.Volume = "rbxassetid://9113536295", true, 0; sndChay:Play()
+local sndArc = Instance.new("Sound", matBan); sndArc.SoundId, sndArc.Looped, sndArc.Volume, sndArc.PlaybackSpeed = "rbxassetid://9113115842", true, 0, 0.78; sndArc:Play()
+local sndMotor = Instance.new("Sound", matBan); sndMotor.SoundId, sndMotor.Looped, sndMotor.Volume = "rbxassetid://9113420771", true, 0; sndMotor:Play()
+local sndNo = Instance.new("Sound", ba1.CuonThu); sndNo.SoundId, sndNo.Volume = "rbxassetid://9114224721", 2.2
+local bb = Instance.new("BillboardGui", ba1.KepTren); bb.Size, bb.StudsOffset, bb.AlwaysOnTop = UDim2.new(8.2, 0, 3.4, 0), Vector3.new(3.5, 4.2, 0), true
+local lbl = Instance.new("TextLabel", bb); lbl.Size, lbl.BackgroundColor3, lbl.BackgroundTransparency, lbl.TextColor3, lbl.TextScaled, lbl.Font = UDim2.new(1,0,1,0), Color3.fromRGB(16,20,26), 0.18, Color3.fromRGB(235,240,245), true, Enum.Font.Code
+local gocRung, gocQuat, dangKeoSet = 0, 0, false
+
+RunService.Heartbeat:Connect(function(dt)
+    if not model or not model.Parent then return end
+    arcFolder:ClearAllChildren()
+    if not sndRe.IsPlaying then sndRe:Play() end
+    if bienApChay or not Config.BatNguon then
+        dangKeoSet, sndRe.Volume, sndMotor.Volume, sndArc.Volume, denHV.Brightness, tiaLua.Rate = false, 0, 0, 0, 0, 0
+        khoi1.Enabled, lua1.Enabled = bienApChay, bienApChay and (nhietDo > 130)
+        if luaMot then luaMot.Enabled = false end; if tiaLuaMot then tiaLuaMot.Rate = 0 end
+        if tiaHan then tiaHan.Rate = 0 end; if luaHan then luaHan.Brightness = 0 end; if diemHan then diemHan.Transparency = 1 end
+        sndChay.Volume = (bienApChay and nhietDo > 130) and 0.9 or 0
+        nhietDo = math.max(30, nhietDo - dt * 8); if anhSangDen then anhSangDen.Brightness = 0 end
+        lbl.TextColor3 = bienApChay and Color3.fromRGB(255, 70, 70) or Color3.fromRGB(160, 160, 160)
+        lbl.Text = bienApChay and string.format("HE THONG DA NO CHAY! (%.0f°C)\n[Bam 'Quan Lai Bien Ap' tren bang dieu khien]", nhietDo) or string.format("BIEN AP SAT (%d CUC)\n[DA NGAT CAU DAO NGUON]", ba2DaGan and 2 or 1)
+        return
+    end
+
+    local vMin = Config.DienApVao * (((Config.TanSo == 50) and 45 or 37.5) / Config.TietDienLoi)
+    local soCuc = ba2DaGan and 2 or 1
+    local v0 = (Config.DienApVao * (Config.VongThuCap / Config.VongSoCap)) * soCuc
+    local phongCaoAp = v0 >= 5000
+    local congHuongTu = phongCaoAp and tuDaGan
+    local iDen = (denDaGan and not denBiChay) and (v0 / 3.2) or 0
+    local iMot = (motorDaGan and not motorBiChay) and (v0 / 2.8) or 0
+    local iMayso = (maysoGan and not maysoDut) and (v0 / 0.65) or 0
+    local iHan = hanGan and (v0 / 0.12) or 0
+    local iTong = Config.ChapMachDauRa and 45.0 or (congHuongTu and 68.0 or (phongCaoAp and (v0 / 1200) or (iDen + iMot + iMayso + iHan)))
+    local vThuc = Config.ChapMachDauRa and 0.5 or math.max(0, v0 - math.min(v0 * 0.85, iTong * (ba2DaGan and 0.22 or 0.14)))
+    local iMaxDay = (math.pi * ((Config.DuongKinhDayThuCap / 2) ^ 2)) * 4.2
+    local quaApSoCap, quaTai = Config.VongSoCap < vMin * 0.88, (iTong > iMaxDay * 1.1) or Config.ChapMachDauRa or congHuongTu
+
+    if quaTai or quaApSoCap then nhietDo = nhietDo + dt * (congHuongTu and 42 or (Config.ChapMachDauRa and 35 or 14))
+    else nhietDo = math.max(35, nhietDo - dt * 6) end
+
+    if nhietDo >= 180 then
+        bienApChay, dangKeoSet = true, false
+        ba1.CuonSo.Color, ba1.CachDien.Color, ba1.CuonThu.Color = Color3.fromRGB(20,20,20), Color3.fromRGB(15,15,15), Color3.fromRGB(25,25,25)
+        if ba2 then ba2.CuonSo.Color, ba2.CachDien.Color, ba2.CuonThu.Color = Color3.fromRGB(20,20,20), Color3.fromRGB(15,15,15), Color3.fromRGB(25,25,25) end
+        sndNo:Play()
+        local exp = Instance.new("Explosion", workspace); exp.Position, exp.BlastRadius, exp.BlastPressure, exp.DestroyJointRadiusPercent = ba1.CuonThu.Position, 30, 850000, 0
+        if tuDaGan then tuDaGan = false; if dT1 then dT1:Destroy() end; if dT2 then dT2:Destroy() end; if cumTu then cumTu:Destroy() end end
+        return
+    end
+    local vMin = Config.DienApVao * (((Config.TanSo == 50) and 45 or 37.5) / Config.TietDienLoi)
+    local soCuc = ba2DaGan and 2 or 1
+    local v0 = (Config.DienApVao * (Config.VongThuCap / Config.VongSoCap)) * soCuc
+    local phongCaoAp = v0 >= 5000
+    local congHuongTu = phongCaoAp and tuDaGan
+    local iDen = (denDaGan and not denBiChay) and (v0 / 3.2) or 0
+    local iMot = (motorDaGan and not motorBiChay) and (v0 / 2.8) or 0
+    local iMayso = (maysoGan and not maysoDut) and (v0 / 0.65) or 0
+    local iHan = hanGan and (v0 / 0.12)
+    local heSoKV = vThuc / 1000
+    local maxKeo = math.clamp(heSoKV * 2.0, 8, 90)
+    local tamMoi = math.clamp(4.5 + heSoKV * 0.35, 5, 16)
+    local pA, pB = cocOut1.Position + cocOut1.CFrame.LookVector * 0.7, cocOut2.Position + cocOut2.CFrame.LookVector * 0.7
+
+    if phongCaoAp then
+        local tipPos = dauQue.Position + dauQue.CFrame.LookVector * 1.1
+        if gayTool.Parent == char then
+            local kc = (tipPos - pA).Magnitude
+            if kc <= tamMoi then dangKeoSet = true elseif kc > maxKeo then dangKeoSet = false end
+        else dangKeoSet = false end
+        if dangKeoSet then veHoQuangMOT(pA, tipPos, heSoKV, 1.15)
+        else
+            local vuonXa = math.clamp((heSoKV - 8) * 0.55, 0, 20)
+            local diemGiua = ((pA + pB) / 2) + (cocOut1.CFrame.LookVector * vuonXa) + Vector3.new(math.random(-20,20)/10, math.random(0,30)/10, math.random(-20,20)/10)
+            if vuonXa > 1 then veHoQuangMOT(pA, diemGiua, heSoKV, 1.0); veHoQuangMOT(diemGiua, pB, heSoKV, 1.0)
+            else veHoQuangMOT(pA, pB, heSoKV, 1.0) end
+        end
+        if congHuongTu then
+            for s = 1, 3 do
+                local diemSet = matBan.Position + Vector3.new(math.random(-14, 18), math.random(1, 10), math.random(-6, 6))
+                veHoQuangMOT(pA, diemSet, heSoKV * 0.7, 0.85)
+            end
+        end
+        denHV.Brightness, sndArc.Volume, tiaLua.Rate = math.clamp(6 + heSoKV * 0.6, 8, 25), 1.15, congHuongTu and 120 or 55
+    else dangKeoSet, denHV.Brightness, sndArc.Volume, tiaLua.Rate = false, 0, 0, 0 end
+    if denDaGan and anhSangDen and dayToc and not denBiChay then
+        if vThuc > 22 then denBiChay, bongDen.Color, bongDen.Transparency, dayToc.Transparency, anhSangDen.Brightness = true, Color3.fromRGB(30,30,30), 0.1, 1, 0
+        else
+            local sang = math.clamp(vThuc / 12, 0, 2.2); anhSangDen.Brightness = sang * 4.5
+            dayToc.Material = (vThuc > 2) and Enum.Material.Neon or Enum.Material.SmoothPlastic
+            dayToc.Color = Color3.fromRGB(255, math.clamp(120 + sang * 80, 0, 255), math.clamp(sang * 100, 0, 255))
+        end
+    end
+
+    if motorDaGan and thanMotor and quat1 and quat2 then
+        if not motorBiChay and vThuc > 65 then
+            motorBiChay = true; thanMotor.Color = Color3.fromRGB(25, 25, 28); quat1.Color, quat2.Color = Color3.fromRGB(35, 35, 35), Color3.fromRGB(35, 35, 35)
+            khoiMot.Enabled, luaMot.Enabled, tiaLuaMot.Rate = true, true, 65
+            task.delay(3.5, function() if luaMot then luaMot.Enabled = false end; if tiaLuaMot then tiaLuaMot.Rate = 0 end end)
+        end
+        if not motorBiChay and vThuc > 1.5 then
+            gocQuat = gocQuat + dt * math.min(140, (vThuc / 12) * 28); local xoay = CFrame.Angles(0, 0, gocQuat)
+            quat1.CFrame, quat2.CFrame = quatOff * xoay, quatOff * xoay
+            sndMotor.Volume, sndMotor.PlaybackSpeed = math.clamp(vThuc / 20, 0.1, 0.8), math.clamp(0.5 + vThuc / 15, 0.4, 2.8)
+        else sndMotor.Volume = 0 end
+    else sndMotor.Volume = 0 end
+    if maysoGan and cumMayso and not maysoDut then
+        if vThuc > 2 then nhietMayso = nhietMayso + dt * ((vThuc / 0.65) * 4.5) - dt * ((nhietMayso - 30) * 0.25)
+        else nhietMayso = math.max(30, nhietMayso - dt * 65) end
+        local tyLeNong = math.clamp((nhietMayso - 150) / 850, 0, 1); khoiMayso.Enabled = nhietMayso > 260
+        for _, v in ipairs(vongMayso) do
+            if tyLeNong > 0.05 then v.Material = Enum.Material.Neon; v.Color = Color3.fromRGB(math.clamp(110 + tyLeNong*145,0,255), math.clamp(tyLeNong*130,0,255), math.clamp(tyLeNong*30,0,255))
+            else v.Material = Enum.Material.Metal; v.Color = Color3.fromRGB(110, 115, 120) end
+        end
+        if nhietMayso >= 1100 then
+            maysoDut = true; khoiMayso.Enabled = false; sndGan:Play(); vongMayso[5]:Destroy()
+            for k = 1, 4 do vongMayso[k].CFrame = vongMayso[k].CFrame * CFrame.new(-0.15, -0.2, 0) * CFrame.Angles(0, 0, math.rad(18)); vongMayso[k].Material, vongMayso[k].Color = Enum.Material.Metal, Color3.fromRGB(40,40,40) end
+            for k = 6, 9 do vongMayso[k].CFrame = vongMayso[k].CFrame * CFrame.new(0.15, -0.2, 0) * CFrame.Angles(0, 0, math.rad(-18)); vongMayso[k].Material, vongMayso[k].Color = Enum.Material.Metal, Color3.fromRGB(40,40,40) end
+        end
+    end
+
+    if hanGan and cumHan and diemHan then
+        if vThuc >= 1.5 then
+            local cs = math.clamp(vThuc / 12, 0.2, 3.0); diemHan.Transparency = 0; diemHan.Size = Vector3.new(0.28 + cs*0.12, 0.2, 0.28 + cs*0.12)*S
+            tiaHan.Rate, luaHan.Brightness = math.floor(55 * cs), math.random(5, 12) * cs
+            if not phongCaoAp then sndArc.Volume, sndArc.PlaybackSpeed = math.clamp(0.5 + cs * 0.35, 0.5, 1.4), math.random(85, 125)/100 end
+        else diemHan.Transparency, tiaHan.Rate, luaHan.Brightness = 1, 0, 0 end
+    end
+
+    local tt, rung = dangKeoSet and string.format("KEO HO QUANG (Max %.0fm)", maxKeo) or (phongCaoAp and string.format("PHONG DIEN (Max %.0fm)", maxKeo) or "HOAT DONG EM"), congHuongTu and 0.055 or (phongCaoAp and 0.015 or 0.006)
+    sndRe.PlaybackSpeed = math.clamp(Config.TanSo / 54, 0.6, 1.5); khoi1.Enabled, lua1.Enabled = nhietDo > 85, nhietDo > 130
+    sndChay.Volume = ((nhietDo > 130) or (luaMot and luaMot.Enabled)) and 0.85 or 0
+
+    if congHuongTu then tt, sndRe.Volume, lbl.TextColor3 = "CONG HUONG TU! SAP NO!", 1.8, Color3.fromRGB(255, 160, 50)
+    elseif Config.ChapMachDauRa then tt, rung, sndRe.Volume, lbl.TextColor3 = "NGAN MACH! DANG CHAY DAY!", 0.05, 1.6, Color3.fromRGB(255, 60, 60)
+    elseif quaApSoCap then tt, rung, sndRe.Volume, lbl.TextColor3 = "QUA AP SO CAP! BAO HOA TU!", 0.035, 1.4, Color3.fromRGB(255, 95, 95)
+    elseif quaTai then tt, rung, sndRe.Volume, lbl.TextColor3 = "QUA TAI! CUON DAY NONG!", 0.025, 1.2, Color3.fromRGB(255, 175, 50)
+    else sndRe.Volume, lbl.TextColor3 = 0.55 + math.min(1, iTong / 18), phongCaoAp and Color3.fromRGB(255, 210, 90) or Color3.fromRGB(120, 255, 160) end
+
+    gocRung = gocRung + dt * Config.TanSo * math.pi * 2; local dx = math.sin(gocRung) * rung
+    for _, item in ipairs(danhSachPartRung) do item.Part.CFrame = spawnCFrame * item.Offset * CFrame.new(dx, 0, 0) end
+    local hienThiVolt = (vThuc >= 1000) and string.format("%.2fkV", vThuc / 1000) or string.format("%.1fV", vThuc)
+    lbl.Text = string.format("BIEN AP SAT (%d CUC - %dHz) | Nhiet: %.0f°C\nVao: %dV (%d vong) -> Tong Ra: %s AC (%dx%d vong)\nDong: %.1fA / Max: %.1fA | %s",
+        soCuc, Config.TanSo, nhietDo, Config.DienApVao, Config.VongSoCap, hienThiVolt, soCuc, Config.VongThuCap, iTong, iMaxDay, tt)
+end)
