@@ -345,13 +345,6 @@ RunService.Heartbeat:Connect(function(dt)
     end
     local vMin = Config.DienApVao * (((Config.TanSo == 50) and 45 or 37.5) / Config.TietDienLoi)
     local soCuc = ba2DaGan and 2 or 1
-    local v0 = (Config.DienApVao * (Config.VongThuCap / Config.VongSoCap)) * soCuc
-    local phongCaoAp = v0 >= 5000
-    local congHuongTu = phongCaoAp and tuDaGan
-    local iDen = (denDaGan and not denBiChay) and (v0 / 3.2) or 0
-    local iMot = (motorDaGan and not motorBiChay) and (v0 / 2.8) or 0
-    local iMayso = (maysoGan and not maysoDut) and (v0 / 0.65) or 0
-    local iHan = hanGan and (v0 / 0.12)
     local heSoKV = vThuc / 1000
     local maxKeo = math.clamp(heSoKV * 2.0, 8, 90)
     local tamMoi = math.clamp(4.5 + heSoKV * 0.35, 5, 16)
